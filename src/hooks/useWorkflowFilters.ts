@@ -1,51 +1,20 @@
 import { useState, useMemo } from 'react';
 import { Workflow } from '../types';
-
-type SortField = 'name' | 'updatedAt';
-type SortOrder = 'asc' | 'desc';
+import { workflowView, type SortField, type SortOrder } from '../utils/workflowView';
 
 export function useWorkflowFilters(workflows: Workflow[]) {
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [sortField, setSortField] = useState<SortField>('updatedAt');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
-  const [page, setPage] = useState(1);
-  const itemsPerPage = 5;
-
-  const filteredWorkflows = useMemo(() => {
-    return workflows
-      .filter(workflow => 
-        (statusFilter === 'all' || workflow.status === statusFilter) &&
-        workflow.name.toLowerCase().includes(search.toLowerCase())
-      )
-      .sort((a, b) => {
-        const modifier = sortOrder === 'asc' ? 1 : -1;
-        if (sortField === 'name') {
-          return modifier * a.name.localeCompare(b.name);
-        }
-        return modifier * (b.updatedAt.getTime() - a.updatedAt.getTime());
-      });
-  }, [workflows, search, statusFilter, sortField, sortOrder]);
-
-  const paginatedWorkflows = useMemo(() => {
-    const start = (page - 1) * itemsPerPage;
-    return filteredWorkflows.slice(start, start + itemsPerPage);
-  }, [filteredWorkflows, page]);
-
-  const totalPages = Math.ceil(filteredWorkflows.length / itemsPerPage);
+  const [search, setSearchState] = useState('');
+  const [statusFilter, setStatusFilterState] = useState('all');
+  const [sortField, setSortFieldState] = useState<SortField>('updatedAt');
+  const [sortOrder, setSortOrderState] = useState<SortOrder>('desc');
+  const [requestedPage, setPage] = useState(1);
+  const view = useMemo(() => workflowView(workflows, search, statusFilter, sortField, sortOrder, requestedPage), [workflows, search, statusFilter, sortField, sortOrder, requestedPage]);
 
   return {
-    search,
-    setSearch,
-    statusFilter,
-    setStatusFilter,
-    sortField,
-    setSortField,
-    sortOrder,
-    setSortOrder,
-    page,
-    setPage,
-    totalPages,
-    paginatedWorkflows,
+    search, setSearch: (value: string) => { setSearchState(value); setPage(1); },
+    statusFilter, setStatusFilter: (value: string) => { setStatusFilterState(value); setPage(1); },
+    sortField, setSortField: (value: SortField) => { setSortFieldState(value); setPage(1); },
+    sortOrder, setSortOrder: (value: SortOrder) => { setSortOrderState(value); setPage(1); },
+    setPage, ...view,
   };
 }

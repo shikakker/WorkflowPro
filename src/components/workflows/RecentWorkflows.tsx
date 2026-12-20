@@ -1,4 +1,3 @@
-import React from 'react';
 import { useWorkflows } from '../../hooks/useWorkflows';
 import { useWorkflowFilters } from '../../hooks/useWorkflowFilters';
 import { WorkflowItem } from './WorkflowItem';
@@ -19,6 +18,7 @@ export function RecentWorkflows() {
     page,
     setPage,
     totalPages,
+    totalMatches,
     paginatedWorkflows,
   } = useWorkflowFilters(workflows);
 
@@ -40,8 +40,16 @@ export function RecentWorkflows() {
           />
         </div>
 
+        <p role="status" className="mt-2 text-sm text-gray-600">{totalMatches} {totalMatches === 1 ? 'workflow' : 'workflows'} found</p>
         <div className="mt-6 flow-root">
-          <ul className="-my-5 divide-y divide-gray-200">
+          {totalMatches === 0 ? (
+            <div className="rounded-md border border-gray-200 p-4 text-sm text-gray-700">
+              <p>No workflows match your search and status.</p>
+              <button type="button" className="mt-2 font-medium text-indigo-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600" onClick={() => { setSearch(''); setStatusFilter('all'); }}>
+                Clear filters
+              </button>
+            </div>
+          ) : <ul className="-my-5 divide-y divide-gray-200">
             {paginatedWorkflows.map((workflow) => (
               <WorkflowItem 
                 key={workflow.id} 
@@ -50,7 +58,7 @@ export function RecentWorkflows() {
                 onDelete={deleteWorkflow}
               />
             ))}
-          </ul>
+          </ul>}
         </div>
 
         <div className="mt-6">
